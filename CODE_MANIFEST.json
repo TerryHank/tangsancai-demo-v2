@@ -1,0 +1,157 @@
+[
+  {
+    "path": ".gitignore",
+    "size": 286,
+    "sha256": "ddc75e041edb7baa09c825f6fd518a1e2694ac35f1284c18e0da8fd8cd58c77c"
+  },
+  {
+    "path": "historical/fps-stage/README.md",
+    "size": 324,
+    "sha256": "a4f4d9fc6208b34eb54ff923c0a368c0f558eba5601d27f51e7a514f52d2e91e"
+  },
+  {
+    "path": "historical/fps-stage/web/index.html",
+    "size": 85007,
+    "sha256": "49b93950c495e813cb9e74a53c99808c3cddf9026ac8cca6f50537e5fcdfa96e"
+  },
+  {
+    "path": "historical/fps-stage/web/motion_capture.js",
+    "size": 6923,
+    "sha256": "bb58dcff49309907113174bb50c90c0db35b163f3e6d4686dfeec0c1e9ffe2eb"
+  },
+  {
+    "path": "README.md",
+    "size": 1962,
+    "sha256": "d3fb665cb5f3e55be6c44502ed9af74c53485ef29e95408af2fc59f2f29764f6"
+  },
+  {
+    "path": "REMOTE_README.md",
+    "size": 4649,
+    "sha256": "75d7f42a1fa22a852f036ac1241e7027d2d7094c69f47318945c5b93c9c5d8e9"
+  },
+  {
+    "path": "REVISION.txt",
+    "size": 42,
+    "sha256": "7ad9164f566049e479b8b0055517696bdc23d19870bfa6be22cb237cded6133f"
+  },
+  {
+    "path": "src/kinect_bridge/AzureCapture.cs",
+    "size": 3683,
+    "sha256": "31ed098e7362d3577fda298e05a3478dd75dffc6b25712b1f7219b54e7721e75"
+  },
+  {
+    "path": "src/kinect_bridge/CaptureLoop.cs",
+    "size": 4452,
+    "sha256": "38b32468ef383ecc52e7b435e2aa6beb37a4293a3585b27a50872878d9499f5a"
+  },
+  {
+    "path": "src/kinect_bridge/FrameHeader.cs",
+    "size": 235,
+    "sha256": "c075eefd8982503897a8b10abb7675ce031f6e63037069092e1abeffa56dd715"
+  },
+  {
+    "path": "src/kinect_bridge/ICapture.cs",
+    "size": 127,
+    "sha256": "0145328e3d0b3fbde3f2e259f38284463aa2062097db46bfa3853327304dece0"
+  },
+  {
+    "path": "src/kinect_bridge/Joint.cs",
+    "size": 65,
+    "sha256": "8021ce8664cb92f54e6ca7d52ebc50d37fe2bed6cf1c2f690a23c6043354ac13"
+  },
+  {
+    "path": "src/kinect_bridge/JointNames.cs",
+    "size": 859,
+    "sha256": "6dd3f922394586e148d524001ffba01ab682719c0ba4f7065a78d625ce6e3ac5"
+  },
+  {
+    "path": "src/kinect_bridge/MockCapture.cs",
+    "size": 1894,
+    "sha256": "aa29ba5424408ab87d3e3108d3e2b7f80e948ce144baaaf4bb864c3304de01e6"
+  },
+  {
+    "path": "src/kinect_bridge/Point.cs",
+    "size": 42,
+    "sha256": "e66d99cedf02f19b2fc45219d77814dd414bc5f59625a1b8c2a21c14c342e3d6"
+  },
+  {
+    "path": "src/kinect_bridge/Program.cs",
+    "size": 4634,
+    "sha256": "2f90feda4b1322b3f2f44fae3b12eb59089d273b99ec06d20194f385f0f1c278"
+  },
+  {
+    "path": "src/kinect_bridge/Properties/AssemblyInfo.cs",
+    "size": 648,
+    "sha256": "c52f51ccb76c9d0dbe6378d97397f159aeceae2a2b227f7dfe8f9e61920939b6"
+  },
+  {
+    "path": "src/kinect_bridge/Reading.cs",
+    "size": 59,
+    "sha256": "0c97f2e2271da5935f151f94b5c631bc4c7aa1329e1f694ee450e6c674c7fb0d"
+  },
+  {
+    "path": "src/kinect_bridge/SensorPacket.cs",
+    "size": 95,
+    "sha256": "4dd4f81834f85d870794cb0a93b662b05fa722573151eebe796a4aaa044bba79"
+  },
+  {
+    "path": "src/kinect_bridge/Skeleton.cs",
+    "size": 224,
+    "sha256": "d55fd8a37c6f0474d938de4d553eceef199b2b04405cbea4ab4491caf176d928"
+  },
+  {
+    "path": "src/kinect_bridge/TangSancai.Kinect.csproj",
+    "size": 758,
+    "sha256": "4ca9bb04541e9dec000958009c46a695fc5e403357c7718ec332c67e01ed13f8"
+  },
+  {
+    "path": "src/kinect_bridge/V2Capture.cs",
+    "size": 8465,
+    "sha256": "bb5417f895045be684beba0971a5c4a423ea5f4ba1e7854ccc8a0b8f884c34ab"
+  },
+  {
+    "path": "src/kinect_bridge/V2Runtime.cs",
+    "size": 1628,
+    "sha256": "d2b740d0660f2ac1da27e2a6c16a25e509aca4da181be0a7618b1a6b84d0b332"
+  },
+  {
+    "path": "Start-Simulation.cmd",
+    "size": 48,
+    "sha256": "5eed8df7b05be7bcdd37825af1a4136eb682224328af6b5ecb9fb093fcaee48d"
+  },
+  {
+    "path": "Start-TangSancai.cmd",
+    "size": 201,
+    "sha256": "f5546ea8708c085001c044971aee3fe359b3cc48898f099a1a157b46b1abeb1b"
+  },
+  {
+    "path": "Start-TangSancai.ps1",
+    "size": 1949,
+    "sha256": "7ba9e76874b78d271bcef8afe8e383baf685043c9a8b4b4fbd2afd8817c078bd"
+  },
+  {
+    "path": "web/assets/blessings.json",
+    "size": 1805,
+    "sha256": "a03c22753b10c8aa973b69a2778c57040f4761883d229696e72a65591a457f67"
+  },
+  {
+    "path": "web/clothing_color_worker.js",
+    "size": 4409,
+    "sha256": "efd4845b1c22a4ecdae5e11bf428701282e747aa2db4fafd1e474fbcd880dd07"
+  },
+  {
+    "path": "web/index.html",
+    "size": 88020,
+    "sha256": "a59b1bb32682f7b86b24a075fbe4f69718ee40512f70039d25d6528101d6611c"
+  },
+  {
+    "path": "web/motion_capture.js",
+    "size": 6923,
+    "sha256": "bb58dcff49309907113174bb50c90c0db35b163f3e6d4686dfeec0c1e9ffe2eb"
+  },
+  {
+    "path": "web/perf-check.html",
+    "size": 48,
+    "sha256": "27946565a0deb89d55735bdf9d5ed56effc12fd19c29b77c0342054f86855805"
+  }
+]

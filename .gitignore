@@ -1,0 +1,25 @@
+# Source-only snapshots: restore libraries and media outside Git
+bin/
+obj/
+node_modules/
+python-deps/
+vendor/
+mediapipe/
+__pycache__/
+*.dll
+*.exe
+*.pdb
+*.onnx
+*.tflite
+*.wasm
+*.mp4
+*.mp3
+*.wav
+*.png
+*.jpg
+*.jpeg
+*.zip
+*.log
+.env*
+browser-profile/
+perf-browser/
