@@ -1,0 +1,1316 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="luxury">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>乐舞胡旋 V3 · Kinect 展机版</title>
+
+    <!-- Tailwind & DaisyUI -->
+    <link href="assets/vendor/tailwind.min.css" rel="stylesheet">
+    <link href="assets/vendor/daisyui.min.css" rel="stylesheet">
+    <style>
+        
+        body, button, div, span, p, h1, h2, h3, h4, h5, h6, select, input {
+            font-family: 'Noto Sans SC', sans-serif;
+        }
+
+        #onScreenLogger, #onScreenLogger * {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
+        }
+
+        .font-classical {
+            font-family: 'Noto Sans SC', sans-serif !important;
+        }
+        .font-calligraphy {
+            font-family: 'Noto Sans SC', sans-serif !important;
+        }
+        .font-roman {
+            font-family: 'Noto Sans SC', sans-serif !important;
+        }
+        .font-tech {
+            font-family: 'Noto Sans SC', sans-serif !important;
+        }
+        
+        .gradient-bg {
+            background: radial-gradient(circle at center, #1c1c18 0%, #060605 100%) !important;
+            background-color: #060605 !important;
+        }
+        
+        /* Premium custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 4px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(212, 175, 55, 0.02);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(212, 175, 55, 0.15);
+            border-radius: 2px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(212, 175, 55, 0.3);
+        }
+
+        /* Base Museum Card */
+        .museum-card {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            background: rgba(18, 18, 16, 0.45);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-radius: 16px;
+            border: 1px solid rgba(212, 175, 55, 0.08);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.3);
+            cursor: pointer;
+            transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+            user-select: none;
+            position: relative;
+            overflow: hidden;
+        }
+        .museum-card:hover {
+            background: rgba(28, 28, 24, 0.6);
+            border-color: rgba(212, 175, 55, 0.25);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Active Museum Card */
+        .museum-card-active {
+            background: rgba(212, 175, 55, 0.04) !important;
+            border-color: rgba(212, 175, 55, 0.7) !important;
+            box-shadow: 0 10px 45px rgba(212, 175, 55, 0.12), 0 0 20px rgba(212, 175, 55, 0.03) !important;
+            transform: scale(1.02);
+        }
+
+        /* Luxury Card Numbering */
+        .museum-card-num {
+            font-family: 'Cinzel', serif;
+            font-size: 11px;
+            font-weight: 700;
+            color: rgba(212, 175, 55, 0.3);
+            width: 20px;
+            text-align: center;
+            transition: color 0.5s;
+        }
+        .museum-card-active .museum-card-num {
+            color: #d4af37;
+            text-shadow: 0 0 8px rgba(212, 175, 55, 0.3);
+        }
+
+        /* Luxury Thumbnails */
+        .museum-card-thumb {
+            width: 40px;
+            height: 56px;
+            object-fit: cover;
+            border-radius: 8px;
+            border: 1px solid rgba(212, 175, 55, 0.12);
+            transition: border-color 0.5s;
+        }
+        .museum-card-active .museum-card-thumb {
+            border-color: rgba(212, 175, 55, 0.6);
+        }
+
+        /* Custom Badges */
+        .museum-badge {
+            display: inline-block;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 8px;
+            font-weight: 700;
+            margin-top: 6px;
+            border: 1px solid rgba(212, 175, 55, 0.12);
+            color: rgba(212, 175, 55, 0.5);
+            background: rgba(212, 175, 55, 0.01);
+            letter-spacing: 0.08em;
+            transition: all 0.5s;
+        }
+        .museum-badge-active {
+            display: inline-block;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 8px;
+            font-weight: 700;
+            margin-top: 6px;
+            border: 1px solid rgba(212, 175, 55, 0.35);
+            color: #d4af37;
+            background: rgba(212, 175, 55, 0.08);
+            letter-spacing: 0.08em;
+            transition: all 0.5s;
+        }
+        
+        /* Cinematic Curtain Animation */
+        #curtainOverlay {
+            background: transparent;
+            pointer-events: auto;
+        }
+        .curtain-open {
+            pointer-events: none !important;
+        }
+        .curtain-open #curtainLeft {
+            transform: translateX(-100%);
+        }
+        .curtain-open #curtainRight {
+            transform: translateX(100%);
+        }
+        .curtain-open #curtainBtn {
+            opacity: 0;
+            pointer-events: none;
+            transform: scale(0.8);
+        }
+        
+        /* Pulse animation for curtain start button */
+        @keyframes goldPulse {
+            0% { box-shadow: 0 0 0 0 rgba(212, 175, 55, 0.4); }
+            70% { box-shadow: 0 0 0 15px rgba(212, 175, 55, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(212, 175, 55, 0); }
+        }
+        #curtainBtn {
+            animation: goldPulse 2s infinite;
+        }
+
+        #toastContainer { position: fixed; right: 0; bottom: 0; }
+        #webcamPIP {
+            position: fixed; top: 16px; right: 16px; z-index: 80;
+            width: clamp(72px, 6.75vmin, 135px); height: auto; aspect-ratio: 9 / 16;
+        }
+        /* Match the centered cover transform in drawPreviewJoints. */
+        #webcam { position: absolute; inset: 0; object-fit: cover; object-position: center; }
+    </style>
+    
+</head>
+<body class="gradient-bg w-screen h-screen m-0 p-0 font-sans flex items-center justify-center overflow-hidden select-none text-amber-100/90">
+
+    <!-- Grand Centered Kiosk Container (Centered, max-width 480px for a vertical kiosk aspect ratio) -->
+    <div class="w-full h-full flex flex-col mx-auto">
+        
+        <!-- Museum Title Header (Moved to top of the single centered column) -->
+        <div class="hidden text-center py-2 pb-3 border-b border-amber-500/10">
+            <h1 class="text-2xl font-black text-amber-500 tracking-[0.2em] uppercase flex items-center justify-center gap-2 font-classical">
+                🏺 乐舞胡旋
+            </h1>
+            <p class="text-[8px] text-amber-500/60 font-bold tracking-[0.25em] mt-1 font-roman">THE SANCAI HOLOGRAPHIC TIME MIRROR</p>
+        </div>
+
+        <!-- Holographic Stage (Height: 100vh, Width: 100%) -->
+        <div id="unifiedStage" class="relative w-full h-full overflow-hidden bg-black" style="height: 100vh;">
+                
+                <!-- 1. Picture-in-Picture Webcam Feed (Top-Right PIP) -->
+                <div id="webcamPIP" class="absolute top-4 right-4 z-30 w-32 h-40 rounded-2xl overflow-hidden border border-amber-500/30 shadow-[0_8px_32px_rgba(0,0,0,0.5)] bg-neutral-950 flex items-center justify-center">
+                    <img id="webcam" alt="" class="w-full h-full object-cover" style="transform: scaleX(-1);">
+                    <canvas id="jointPreview" aria-hidden="true" class="absolute inset-0 w-full h-full pointer-events-none" style="transform:scaleX(-1)"></canvas>
+                </div>
+                <button id="enableSound" hidden type="button"
+                    style="position:absolute;top:1rem;left:1rem;z-index:60;background:#17120b;color:#f8dfa3;padding:.6rem 1rem;border:1px solid #8d703d;border-radius:.4rem">
+                    开启声音
+                </button>
+
+                <!-- 2. The 3D WebGL Canvas (Figurine) -->
+                <canvas id="threejs-canvas" class="hidden absolute inset-0 w-full h-full z-10 transition-opacity duration-1000 opacity-100"></canvas>
+                
+                <!-- 2b. Pre-rendered Video Player Overlay (for awakening dance) -->
+                <!-- 2b. Pre-rendered Video Player Overlays (Double Buffer for Seamless Crossfading) -->
+                <video id="videoPlayerA" class="absolute inset-0 w-full h-full object-contain z-20 opacity-100 pointer-events-none" style="transform: translateZ(0);" muted preload="auto" playsinline></video>
+                <video id="videoPlayerB" class="absolute inset-0 w-full h-full object-contain z-20 opacity-0 pointer-events-none" style="transform: translateZ(0);" muted preload="auto" playsinline></video>
+                
+                
+                <!-- Global Audio Player for synced BGM -->
+                <audio id="globalBgmPlayer" class="hidden" preload="auto"></audio>
+                
+                
+                <!-- 2c. Standby Silhouette Image Overlay (State: STANDBY_LOOP) -->
+                <img id="standbySilhouetteOverlay" class="hidden absolute inset-0 w-full h-full object-contain z-20 transition-opacity duration-500 opacity-100" src="assets/videos/silhouette.png" alt="Silhouette Attract Loop" />
+                
+                <!-- Camera Error / Warning HUD -->
+                <!-- 3. Sancai Figurine Hologram Overlay (used for silhouette/hologram projection) -->
+                <img id="stageFigurineImg" class="absolute inset-0 w-full h-full object-contain select-none transition-opacity duration-500 z-20 opacity-0 pointer-events-none" src="assets/images/reveal_white_0s.jpg" alt="Tang Figurine Hologram" />
+                
+                <!-- 4. SVG Silhouette Overlay (for guiding pose, hidden in new flow but kept for structure) -->
+                <svg id="poseSilhouetteSVG" class="absolute inset-0 w-full h-full pointer-events-none opacity-0 select-none z-30 hidden" style="transform: scaleX(-1); transform-origin: center;" viewBox="0 0 320 320">
+                    <!-- SVG paths will be injected by script -->
+                </svg>
+                
+                <!-- 5. Floating Status Badge (Top-Left) -->
+                <div class="hidden absolute top-4 left-4 z-30 flex flex-col gap-1.5 items-start">
+                    <span id="trackingStatus" class="bg-neutral-950/85 backdrop-blur-md border border-white/5 text-[9px] text-amber-100/80 px-2.5 py-1.5 rounded-md shadow-2xl tracking-wider flex items-center select-none font-classical">
+                        <span class="w-1.5 h-1.5 rounded-full bg-error animate-ping mr-1.5" id="statusDot"></span>
+                        摄像头关闭
+                    </span>
+                    <div class="bg-neutral-950/85 backdrop-blur-md border border-amber-500/20 text-[9px] font-bold text-amber-500 px-2.5 py-1.5 rounded-md shadow-2xl tracking-widest font-classical uppercase hidden" id="activeChallengeBadge">正在挑战：伞裙乐人 · 反弹琵琶</div>
+                </div>
+
+ 
+                <!-- 7. Kiosk Start Overlay (Standby / Attract Loop state) -->
+                <div id="startOverlay" class="hidden absolute inset-0 z-40 flex items-center justify-center bg-black/10 transition-opacity duration-500">
+                    <!-- Center Gold Button -->
+                    <button id="curtainBtn" class="hidden w-36 h-36 rounded-full bg-[#d4af37]/5 border-2 border-[#d4af37]/50 flex flex-col items-center justify-center text-[#d4af37] shadow-[0_0_30px_rgba(212,175,55,0.2)] hover:scale-105 hover:bg-[#d4af37]/15 transition-all duration-300 z-50 group">
+                        ▶
+                        <span class="text-xs font-classical font-bold tracking-[0.2em]">开启共舞</span>
+                        <span class="text-[8px] font-roman opacity-60 mt-1">START DANCE</span>
+                    </button>
+                </div>
+ 
+
+
+
+                <!-- Unified Canvas Loader Overlay -->
+                <div id="canvasLoader" class="hidden absolute inset-0 bg-neutral-950/90 z-30 flex flex-col items-center justify-center space-y-4">
+                    <div class="animate-spin rounded-full h-12 w-12 border-2 border-amber-500/10 border-t-amber-500"></div>
+                    <h3 class="text-xs font-bold text-amber-500 animate-pulse font-classical tracking-[0.25em]" id="loaderTitle">正在重组时空...</h3>
+                </div>
+            </div>
+
+
+        </div>
+
+    </div>
+
+    <!-- --- LINK LOCAL WEBGL/MOTION CAPTURE scripts (with cache busters) --- -->
+    <script src="motion_capture.js"></script>
+
+    <script src="stage_score.js"></script>
+    <script id="videoEdition">
+        const originalEdition = false;
+        if (originalEdition) document.title = '乐舞胡旋 V3 · 原版竖屏';
+        const videoRoot = originalEdition ? 'video/' : 'video/1872/';
+
+        function editionVideo(path) {
+            return path.replace(/^video\//, videoRoot);
+        }
+
+        // Zero-based indices. The first transition has no alternate video.
+        function drawSpecialSteps() {
+            const steps = originalEdition ? [1, 2, 3] : [1, 2, 3, 4];
+            const count = Math.min(steps.length, 2 + Math.floor(Math.random() * 3));
+            for (let i = steps.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [steps[i], steps[j]] = [steps[j], steps[i]];
+            }
+            return steps.slice(0, count).sort((a, b) => a - b);
+        }
+
+        function spinClip(color, step, specialSteps) {
+            const stems = [`${color}_to_big`, 'big_flower_to_round', 'round_to_blue_flower',
+                'blue_flower_to_stripe', `stripe_to_${color}`];
+            const special = specialSteps?.includes(step) && step > 0 && (step < 4 || !originalEdition);
+            return `video/${stems[step]}${special ? '_special' : ''}.mp4`;
+        }
+
+        function switchEdition() {
+            const url = new URL(location.href);
+            if (originalEdition) url.searchParams.delete('version');
+            else url.searchParams.set('version', 'original');
+            location.replace(url.href);
+        }
+    </script>
+
+    <!-- --- FIGURINES DATABASE (Carousel Exhibit Database) --- -->
+    <script>
+        // 🏺 大唐时空幻影镜——展项资产数据库 (Single Figurine Database)
+        
+
+        const FIGURINES_DB = {
+            red: {
+                id: "red",
+                name: "反弹琵琶 · 绯红霓裳",
+                badge: "红釉乐人",
+                desc: "红色衣裳唤醒红釉乐人，作琵琶横笛之乐，雍容华美。",
+                image: "assets/images/card_red.png",
+                poseKey: "optimal_1",
+                poseLabel: "正在挑战：举起左手",
+                reveal0sImage: "assets/images/reveal_red_0s.jpg",
+                revealVideo: "video/reveal_red.mp4",
+                danceVideo: "video/red_dance.mp4",
+                firstSpinVideo: "video/red_to_big.mp4",
+                outroVideo: "video/red_outro.mp4",
+                tags: { color: "红" }
+            },
+            blue: {
+                id: "blue",
+                name: "大唐拂袖 · 天青呈祥",
+                badge: "蓝釉乐人",
+                desc: "蓝色衣裳唤醒蓝釉乐人，袖舞翩跹，尽显盛唐风采。",
+                image: "assets/images/card_blue.png",
+                poseKey: "optimal_1",
+                poseLabel: "正在挑战：举起左手",
+                reveal0sImage: "assets/images/reveal_blue_0s.jpg",
+                revealVideo: "video/reveal_blue.mp4",
+                danceVideo: "video/blue_dance.mp4",
+                firstSpinVideo: "video/blue_to_big.mp4",
+                outroVideo: "video/blue_outro.mp4",
+                tags: { color: "蓝" }
+            },
+            black: {
+                id: "black",
+                name: "仙人指路 · 水墨乐姬",
+                badge: "黑釉乐人",
+                desc: "黑色衣裳唤醒黑釉乐人，姿态古雅，如水墨山水。",
+                image: "assets/images/card_black.png",
+                poseKey: "optimal_1",
+                poseLabel: "正在挑战：举起左手",
+                reveal0sImage: "assets/images/reveal_black_0s.jpg",
+                revealVideo: "video/reveal_black.mp4",
+                danceVideo: "video/black_dance.mp4",
+                firstSpinVideo: "video/black_to_big.mp4",
+                outroVideo: "video/black_outro.mp4",
+                tags: { color: "黑" }
+            },
+            white: {
+                id: "white",
+                name: "执乐仕女 · 皎白霓裳",
+                badge: "白釉乐人",
+                desc: "白色衣裳唤醒白釉乐人，皎皎若月，温婉动人。",
+                image: "assets/images/card_white.png",
+                poseKey: "optimal_1",
+                poseLabel: "正在挑战：举起左手",
+                reveal0sImage: "assets/images/reveal_white_0s.jpg",
+                revealVideo: "video/reveal_white.mp4",
+                danceVideo: "video/white_dance.mp4",
+                firstSpinVideo: "video/white_to_big.mp4",
+                outroVideo: "video/white_outro.mp4",
+                tags: { color: "白" }
+            },
+            gray: {
+                id: "gray",
+                name: "执乐仕女 · 苍灰古韵",
+                badge: "灰釉乐人",
+                desc: "灰色衣裳唤醒灰釉乐人，素雅淡远，极具青铜古韵。",
+                image: "assets/images/card_gray.png",
+                poseKey: "optimal_1",
+                poseLabel: "正在挑战：举起左手",
+                reveal0sImage: "assets/images/reveal_gray_0s.jpg",
+                revealVideo: "video/reveal_gray.mp4",
+                danceVideo: "video/gray_dance.mp4",
+                firstSpinVideo: "video/gray_to_big.mp4",
+                outroVideo: "video/gray_outro.mp4",
+                tags: { color: "灰" }
+            }
+        };
+
+        const FIGURINE_KEYS = ['red', 'blue', 'black', 'white', 'gray'];
+        const figurinesDb = Object.values(FIGURINES_DB);
+        let currentFigurineIndex = 0;
+    </script>
+
+    <!-- --- ORCHESTRATOR CORE SCRIPT --- -->
+    <script>
+        // --- AUDIO SYNC UTILITIES ---
+        let globalAudioPlayer = null;
+        const soundButton = document.getElementById('enableSound');
+        const score = originalEdition ? null : new StageScore(soundButton);
+        if (score) {
+            const unlock = () => { if (score.context.state !== 'running') score.unlock(); };
+            document.addEventListener('click', unlock);
+            document.addEventListener('keydown', unlock);
+        }
+        
+        function getAudioForVideo(videoSrc) {
+            if (!videoSrc) return null;
+            if (!originalEdition) return stageCues(videoSrc)[0].file;
+            // Extract filename without path and extension
+            const filename = videoSrc.split('/').pop().split('.').shift();
+            
+            let mapped = filename.replace('_special', '');
+            
+            // 1. Map character-specific filenames to generic 'color' equivalents
+            const colors = ['red', 'blue', 'black', 'white', 'gray'];
+            colors.forEach(color => {
+                if (mapped === `${color}_dance`) mapped = 'color_dance';
+                if (mapped === `${color}_to_big`) mapped = 'color_to_big';
+                if (mapped === `stripe_to_${color}`) mapped = 'stripe_to_color';
+                if (mapped === `reveal_${color}`) mapped = 'reveal_color';
+                if (mapped === `${color}_outro`) mapped = 'color_outro';
+            });
+            
+            // 2. Map curtain opening to curtain
+            if (mapped === 'curtain') {
+                mapped = 'curtain';
+            }
+
+            
+            // 3. Alias mappings for silent videos (reuse existing audios)
+            if (mapped === 'reveal_color') {
+                mapped = 'curtain'; // Reuse curtain.mp3 for reveal
+            }
+            if (mapped === 'color_outro') {
+                mapped = 'stripe_to_color'; // Reuse stripe_to_color.mp3 for outro
+            }
+            
+            const AVAILABLE_AUDIOS = [
+                'big_flower_to_round',
+                'blue_flower_to_stripe',
+                'color_dance',
+                'color_to_big',
+                'curtain',
+                'intro',
+                'round_to_blue_flower',
+                'stripe_to_color'
+            ];
+            
+            if (AVAILABLE_AUDIOS.includes(mapped)) {
+                return `assets/audio/${mapped}.mp3`;
+            }
+            return null;
+        }
+
+        function syncAudioWithVideo(videoSrc, loop = false, seekTime = 0, speed = 1.0) {
+            if (score) {
+                if (videoSrc) score.sync(activePlayer);
+                else score.stop();
+                return;
+            }
+            if (!globalAudioPlayer) {
+                globalAudioPlayer = document.getElementById('globalBgmPlayer');
+            }
+            if (!globalAudioPlayer) return;
+            
+            const audioSrc = getAudioForVideo(videoSrc);
+            if (audioSrc) {
+                // If this BGM is already playing, let it continue without restarting!
+                if (globalAudioPlayer.src && globalAudioPlayer.src.includes(audioSrc) && !globalAudioPlayer.paused) {
+                    console.log(`[Audio Sync] BGM ${audioSrc} is already playing. Continuing...`);
+                    globalAudioPlayer.loop = loop;
+                    globalAudioPlayer.playbackRate = speed;
+                    return;
+                }
+                console.log(`[Audio Sync] Playing BGM: ${audioSrc} (loop=${loop}, seek=${seekTime}s, speed=${speed}x)`);
+                globalAudioPlayer.src = audioSrc;
+                globalAudioPlayer.loop = loop;
+                globalAudioPlayer.volume = 0.6;
+                globalAudioPlayer.currentTime = seekTime;
+                globalAudioPlayer.playbackRate = speed; // Sync audio playback speed
+                playBackgroundAudio();
+            } else {
+                console.log(`[Audio Sync] No matching BGM for ${videoSrc}. Stopping audio.`);
+                globalAudioPlayer.pause();
+                globalAudioPlayer.removeAttribute('src');
+                document.getElementById('enableSound').hidden = true;
+            }
+        }
+
+        function playBackgroundAudio() {
+            const button = document.getElementById('enableSound');
+            globalAudioPlayer.play().then(() => {
+                button.hidden = true;
+            }).catch(error => {
+                if (error.name === 'NotAllowedError') button.hidden = false;
+                else if (error.name !== 'AbortError') console.warn("[Audio Sync] Play failed:", error);
+            });
+        }
+
+        if (!score) soundButton.addEventListener('click', playBackgroundAudio);
+
+        let mocap = null;
+        let webcamElement = document.getElementById('webcam');
+
+        // Beautiful Toast Notification Helper
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            if (!container) {
+                console.log(`[Toast Fallback] [${type}] ${message}`);
+                return;
+            }
+            
+            const toast = document.createElement('div');
+            // DaisyUI classes: alert, alert-success, alert-error, alert-warning, alert-info
+            toast.className = `alert alert-${type} shadow-lg text-sm transition-all duration-300 transform translate-y-4 opacity-0 z-[1000]`;
+            
+            let icon = '💡';
+            if (type === 'success') icon = '✅';
+            if (type === 'error' || type === 'warning') icon = '⚠️';
+            
+            toast.innerHTML = `<div><span>${icon} ${message}</span></div>`;
+            container.appendChild(toast);
+            
+            // Trigger animation
+            setTimeout(() => {
+                toast.classList.remove('translate-y-4', 'opacity-0');
+            }, 10);
+            
+            // Remove after 3.5 seconds
+            setTimeout(() => {
+                toast.classList.add('translate-y-4', 'opacity-0');
+                setTimeout(() => {
+                    toast.remove();
+                }, 300);
+            }, 3500);
+        }
+
+        // Resilient fetch wrapper with network timeout fallback
+        const AppState = {
+            STANDBY_LOOP: 'STANDBY_LOOP',           // Silhouette image visible, attract screen
+            INTRO_REVEAL: 'INTRO_REVEAL',           // OOTD Match -> playing matched color reveal video
+            STANDBY_WAIT: 'STANDBY_WAIT',           // Reveal ended, paused on color figurine, waiting for pose challenge
+            DANCE_LOOP: 'DANCE_LOOP',               // Main looping Hu Xuan Dance (dance_loop.mp4) playing
+            WAITING_FOR_SPIN: 'WAITING_FOR_SPIN',
+            SPIN_TRANSITION: 'SPIN_TRANSITION',     // Sequential spin transition video (spin_X.mp4) playing
+            SPIN_LOOPING: 'SPIN_LOOPING',           // Holding spread arms, looping spin videos
+            WAITING_FOR_SPIN_RESUME: 'WAITING_FOR_SPIN_RESUME', // Hands dropped, 5s grace period
+            WAITING_FOR_OUTRO_DELAY: 'WAITING_FOR_OUTRO_DELAY', // 5s freeze after stripe_to_color before outro
+            OUTRO_VIDEO: 'OUTRO_VIDEO',             // Video 5 (Outro & Curtain Close) playing
+        };
+        let currentState = AppState.STANDBY_LOOP;
+        let activePlayer = null; // Currently playing video player element
+        
+        let spinVideoIndex = 0; // Next transition index (0 to 4)
+
+        window.matchedFigurineId = 'white';
+        let colorRound = 0;
+        let colorBody = null;
+        let colorWorkerReady = false;
+        let colorWorkerBusy = false;
+        let nextColorSampleAt = 0;
+        let previewUrl;
+        let colorSamples = [];
+        const colorWorker = new Worker('clothing_color_worker.js');
+        colorWorker.onmessage = acceptColorSample;
+        colorWorker.onerror = event => console.error('[Clothing segmentation]', event.message);
+        window.specialStepIndices = [];
+
+
+
+        // Call resetKiosk immediately when DOM is ready so video/intro.mp4 plays instantly without waiting for webcam
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log("[Page Startup 🚀] Initializing kiosk standby video loop immediately...");
+            resetKiosk();
+        });
+
+        window.addEventListener('load', createMocapEngine);
+
+        const players = ['videoPlayerA', 'videoPlayerB'].map(id => document.getElementById(id));
+        let playbackSerial = 0;
+
+        function followingClip(path) {
+            const color = window.matchedFigurineId || 'white';
+            const figure = FIGURINES_DB[color];
+            if (path.endsWith('/intro.mp4')) return 'video/curtain.mp4';
+            if (path.endsWith('/curtain.mp4')) return figure.revealVideo;
+            if (path.includes('/reveal_')) return figure.danceVideo;
+            if (path.endsWith('_dance.mp4')) return spinClip(color, 0, window.specialStepIndices);
+            if (path.endsWith('_outro.mp4')) return 'video/intro.mp4';
+            return spinVideoIndex < 4 ? spinClip(color, spinVideoIndex + 1, window.specialStepIndices) : figure.outroVideo;
+        }
+
+        function preparePlayer(player, path) {
+            const src = editionVideo(path);
+            if (player.getAttribute('src') !== src || player.error || player.ended) {
+                player.muted = true;
+                player.src = src;
+                player.load();
+            }
+            score?.prepare(src);
+        }
+
+        function playSeamlessVideo(path, loop = false, blendMode = 'normal', onendedCallback = null) {
+            const serial = ++playbackSerial;
+            const prev = activePlayer;
+            const next = players.find(p => p !== prev);
+            activePlayer = next;
+            if (prev) {
+                prev.onended = prev.onplaying = prev.onerror = prev.onwaiting = prev.onpause = null;
+            }
+            next.loop = loop;
+            next.style.mixBlendMode = blendMode;
+            next.playbackRate = 1;
+            preparePlayer(next, path);
+            let special = path.endsWith('_special.mp4');
+            // Square-edition effects share the music clock, so the video stays muted.
+            next.muted = !originalEdition || !special;
+            next.volume = 1;
+            let src = editionVideo(path);
+            return new Promise(resolve => {
+                let shown = false;
+                let complete = false;
+                function finish() {
+                    if (complete || serial !== playbackSerial) return;
+                    complete = true;
+                    next.onended = next.onplaying = next.onwaiting = next.onpause = next.onerror = null;
+                    score?.stop();
+                    resolve();
+                    onendedCallback?.();
+                }
+                // Only repurpose the old player after the new one has a decoded frame.
+                next.onplaying = () => {
+                    if (serial !== playbackSerial || complete) return;
+                    if (!shown) {
+                        shown = true;
+                        next.style.opacity = '1';
+                        const spare = players.find(p => p !== next);
+                        spare.style.opacity = '0';
+                        spare.pause();
+                        document.getElementById('stageFigurineImg').classList.add('hidden');
+                        const upcoming = followingClip(path);
+                        requestAnimationFrame(() => {
+                            if (serial === playbackSerial) preparePlayer(spare, upcoming);
+                        });
+                        if (loop) resolve();
+                    }
+                    syncAudioWithVideo(src, loop);
+                };
+                next.onpause = next.onwaiting = () => {
+                    if (serial === playbackSerial && score?.player === next) score.stop();
+                };
+                if (!loop) next.onended = finish;
+                // A rejected unmuted autoplay must not disable later special effects.
+                const play = async () => {
+                    const attempt = src;
+                    try {
+                        await next.play();
+                    } catch (err) {
+                        if (serial !== playbackSerial || complete) return;
+                        if (err.name === 'NotAllowedError' && !next.muted) {
+                            next.muted = true;
+                            return play();
+                        }
+                        if (err.name !== 'AbortError' && src === attempt) handleError(err);
+                    }
+                };
+                function handleError(error) {
+                    if (serial !== playbackSerial || complete) return;
+                    if (special) {
+                        special = false;
+                        console.warn('彩蛋播放失败，改播同段普通片', src, error);
+                        path = path.replace('_special.mp4', '.mp4');
+                        src = editionVideo(path);
+                        preparePlayer(next, path);
+                        return play();
+                    }
+                    console.error('片段播放失败', src, error);
+                    finish();
+                }
+                next.onerror = () => handleError(next.error);
+                play();
+            });
+        }
+
+
+        /**
+         * State 1: Resets the entire kiosk state machine to Standby Loop with Video 0
+         */
+        function resetKiosk() {
+            console.log("[State Machine] Resetting kiosk to STANDBY_LOOP...");
+            currentState = AppState.STANDBY_LOOP;
+            
+            // 1. Reset UI Overlays & Background
+            const bgContainer = document.getElementById('trueBackground');
+            if (bgContainer) bgContainer.classList.remove('opacity-0');
+
+            const startOverlay = document.getElementById('startOverlay');
+            if (startOverlay) {
+                startOverlay.classList.remove('opacity-0', 'pointer-events-none');
+            }
+            hideGuidancePrompt(); // Reset banner
+            if (window.outroDelayTimer) clearTimeout(window.outroDelayTimer);
+            
+            // 1. Text instruction update
+            updateInstruction("请站在屏幕前唤醒大唐唐俑");
+            
+            // 2. Hide Silhouette (but keep Canvas and Background visible)
+            const stageImg = document.getElementById('stageFigurineImg');
+            if (stageImg) {
+                stageImg.style.opacity = "0";
+                stageImg.classList.remove('opacity-100');
+                stageImg.classList.add('opacity-0', 'hidden');
+                // Preload white 0s image
+                stageImg.src = FIGURINES_DB['white'].reveal0sImage;
+            }
+            
+            // 3. Play Standby video loop (Fully Opaque)
+            const standbyOverlay = document.getElementById('standbySilhouetteOverlay');
+            if (standbyOverlay) {
+                standbyOverlay.classList.add('hidden'); // Hide the static image
+            }
+            playSeamlessVideo("video/intro.mp4", true, 'normal');
+            
+            // 4. Reset Awaken Button
+            const awakenContainer = document.getElementById('awakenButtonContainer');
+            if (awakenContainer) {
+                awakenContainer.classList.add('opacity-0', 'pointer-events-none');
+                awakenContainer.classList.remove('opacity-100');
+            }
+            
+            // 5. Reset mocap states
+            if (mocap) {
+                mocap.isPoseTriggerMode = false;
+                mocap.resetActivity();
+                mocap.resume();
+            }
+
+            // 6. Reset matched figurine to default
+            window.isColorLocked = false;
+            window.matchedFigurineId = 'white';
+            colorRound++;
+            colorBody = null;
+            colorSamples = [];
+            mocap?.presence.reset();
+            spinVideoIndex = 0;
+            window.specialStepIndices = [];
+            updateMuseumInfoCard(FIGURINES_DB['white']);
+            
+            updateTrackingBadge("success", "已就绪");
+        }
+
+        /**
+         * State 2: Plays Video 1 (Curtain opens -> Silhouette revealed -> Colored Figurine Reveal)
+         */
+        async function startCinematicFlow() {
+            if (currentState !== AppState.STANDBY_LOOP || !mocap?.presence.confirmed) return;
+            mocap.presence.reset();
+            
+            console.log("[State Machine] Starting cinematic flow -> INTRO_REVEAL");
+            currentState = AppState.INTRO_REVEAL;
+            window.isColorLocked = true; // Lock color prediction so late background samples cannot overwrite matched color!
+            if (mocap) mocap.pause();
+            
+            window.specialStepIndices = drawSpecialSteps();
+            console.log(`[State Machine] ${videoRoot} 彩蛋位于第 ${window.specialStepIndices.map(step => step + 1).join('、')} 段换釉`);
+
+            // Hide start overlay so it's not clickable anymore
+            const startOverlay = document.getElementById('startOverlay');
+            if (startOverlay) {
+                startOverlay.classList.add('opacity-0', 'pointer-events-none');
+            }
+            
+            const matchedId = window.matchedFigurineId || 'white';
+            // 1. Play Curtain Video sequentially
+            console.log("[State Machine] Playing curtain video sequentially...");
+            try {
+                await playSeamlessVideo("video/curtain.mp4", false, 'normal');
+            } catch (e) {
+                console.error("[State Machine] Play curtain video failed:", e);
+            } finally {
+                // Resume mocap immediately after curtain ends
+                if (mocap) mocap.resume();
+            }
+
+            // 2. Prepare Figurine Reveal
+            const finalMatchedId = window.matchedFigurineId || matchedId || 'white';
+            const finalFigurine = FIGURINES_DB[finalMatchedId] || FIGURINES_DB['white'];
+            console.log(`[State Machine] Curtain finished -> Playing reveal video: ${finalFigurine.revealVideo} (Color: ${finalFigurine.tags?.color || '白'})`);
+            
+            const showPromptCallback = () => {
+                console.log("[State Machine] Reveal video ended -> STANDBY_WAIT (Raise Left Hand Challenge)");
+                currentState = AppState.STANDBY_WAIT;
+                syncAudioWithVideo(null);
+                
+                
+                if (mocap) {
+                    mocap.isPoseTriggerMode = true; // Enable pose match challenge!
+                    mocap.activePoseKey = finalFigurine ? finalFigurine.poseKey : 'optimal_1';
+                    mocap.matchStartTime = null;
+                }
+
+                // IF USER IS ALREADY STILL (OR ABSENT), AUTO-PROCEED TO OUTRO!
+                if (mocap && (mocap.isStill || mocap.isAbsent)) {
+                    console.log("[State Machine] User is already still/absent upon entering STANDBY_WAIT -> Starting OUTRO_VIDEO in 5s...");
+                    setTimeout(() => {
+                        if (currentState === AppState.STANDBY_WAIT) {
+                            playOutroVideo();
+                        }
+                    }, 5000);
+                } else {
+                    // Fallback safety timeout: If user doesn't raise hand or move within 5 seconds, auto-proceed to OUTRO_VIDEO!
+                    if (window.idleOutroTimer) clearTimeout(window.idleOutroTimer);
+                    window.idleOutroTimer = setTimeout(() => {
+                        if (currentState === AppState.STANDBY_WAIT || currentState === AppState.WAITING_FOR_SPIN) {
+                            console.log("[State Machine] Idle 5s timeout in challenge state -> Auto-starting OUTRO_VIDEO...");
+                            playOutroVideo();
+                        }
+                    }, 5000);
+                }
+            };
+            
+            try {
+                await playSeamlessVideo(finalFigurine.revealVideo, false, 'normal', showPromptCallback);
+            } catch (e) {
+                console.error("[State Machine] Play reveal video failed:", e);
+            }
+        }
+
+        async function playOutroVideo() {
+            currentState = AppState.OUTRO_VIDEO;
+            clearTimeout(window.idleOutroTimer);
+            clearTimeout(window.spinResumeTimer);
+            clearTimeout(window.outroDelayTimer);
+            window.spinResumeTimer = null;
+            window.outroDelayTimer = null;
+            
+            const matchedId = window.matchedFigurineId || 'white';
+            const figurine = FIGURINES_DB[matchedId];
+            const outroVid = figurine ? figurine.outroVideo : "video/white_outro.mp4";
+            console.log(`[State Machine] Playing outro video: ${outroVid}`);
+            
+            try {
+                await playSeamlessVideo(outroVid, false, 'normal');
+            } catch (error) {
+                console.error('[State Machine] Play outro failed:', error);
+            }
+            resetKiosk();
+        }
+
+
+
+            // ================= INTERACTIVE DETECTOR CALLBACKS =================
+            // --- MANUAL BYPASS FOR TESTING ---
+            document.addEventListener('click', (e) => {
+                // Ignore clicks on buttons/controls
+                if (e.target.tagName.toLowerCase() === 'button' || e.target.closest('button')) return;
+                
+                if (currentState === AppState.STANDBY_WAIT) {
+                    console.log("[State Machine] 🖱️ MANUAL CLICK BYPASS: Pose Matched!");
+                    if (typeof window.updateTrackingBadge === 'function') window.updateTrackingBadge("success", "手动触发跳舞");
+                    triggerMainDance();
+                }
+                else if (currentState === AppState.WAITING_FOR_SPIN || currentState === AppState.WAITING_FOR_SPIN_RESUME) {
+                    window.onUserSpin();
+                }
+            });
+
+            window.isWebcamSpinEnabled = () => currentState === AppState.WAITING_FOR_SPIN || currentState === AppState.WAITING_FOR_SPIN_RESUME;
+
+            function scheduleSpinResumeTimeout() {
+                clearTimeout(window.spinResumeTimer);
+                window.spinResumeTimer = setTimeout(() => {
+                    if (currentState === AppState.WAITING_FOR_SPIN_RESUME || currentState === AppState.WAITING_FOR_SPIN) playOutroVideo();
+                }, 5000);
+            }
+
+            window.onWebcamSpinProgress = function() {
+                if (currentState === AppState.WAITING_FOR_SPIN_RESUME) scheduleSpinResumeTimeout();
+            };
+
+            window.onUserSpin = function() {
+                console.log(`[State Machine] onUserSpin triggered (Spread Arms Gesture)! currentState = "${currentState}"`);
+                // STRICT: ONLY trigger material transition when waiting for user gesture! NEVER interrupt active dance!
+                if (currentState === AppState.WAITING_FOR_SPIN || currentState === AppState.WAITING_FOR_SPIN_RESUME) {
+                    if (window.spinResumeTimer) {
+                        clearTimeout(window.spinResumeTimer);
+                        window.spinResumeTimer = null;
+                    }
+                    console.log(`[State Machine] Spread arms gesture validated -> Playing material transition (Step ${spinVideoIndex + 1})`);
+                    triggerSpinTransition();
+                } else {
+                    console.log(`[State Machine] Gesture ignored in current state: "${currentState}"`);
+                }
+            };
+
+            window.onUserStill = function(isAbsent) {
+                if (isAbsent && currentState === AppState.STANDBY_LOOP) {
+                    colorRound++;
+                    colorBody = null;
+                    colorSamples = [];
+                    window.matchedFigurineId = 'white';
+                    updateMuseumInfoCard(FIGURINES_DB.white);
+                }
+
+                // If user leaves frame, or is still (hands down) for 5 seconds
+                if (currentState === AppState.WAITING_FOR_SPIN || currentState === AppState.WAITING_FOR_SPIN_RESUME || currentState === AppState.STANDBY_WAIT || currentState === AppState.WAITING_FOR_OUTRO_DELAY) {
+                    if (isAbsent) {
+                        console.log(`[USER TRIGGER 🔴] User triggered: ABSENCE (Left the frame) -> Outro`);
+                    } else {
+                        console.log(`[USER TRIGGER 🔴] User triggered: STILLNESS (Hands down / Still for 5s) -> Outro`);
+                    }
+                    if (window.outroDelayTimer) {
+                        clearTimeout(window.outroDelayTimer);
+                        window.outroDelayTimer = null;
+                    }
+                    playOutroVideo();
+                }
+            };
+
+            window.onUserDetected = startCinematicFlow;
+            
+
+        async function triggerMainDance() {
+            if (currentState !== AppState.STANDBY_WAIT) return;
+            
+            console.log("[State Machine] Pose matched -> DANCE_LOOP");
+            currentState = AppState.DANCE_LOOP;
+            clearTimeout(window.idleOutroTimer);
+            
+            const matchedId = window.matchedFigurineId || 'white';
+            const figurine = FIGURINES_DB[matchedId];
+            const danceVid = figurine ? figurine.danceVideo : "video/white_dance.mp4";
+            
+            if (mocap) {
+                mocap.isPoseTriggerMode = false; // Disable trigger during active dance playback
+                mocap.matchStartTime = null;
+            }
+            
+            
+            const showMatPromptCallback = () => {
+                console.log(`[State Machine] Dance video ended. Transitioning to WAITING_FOR_SPIN. Waiting for user to spread arms.`);
+                currentState = AppState.WAITING_FOR_SPIN;
+                syncAudioWithVideo(null);
+                
+                // Switch pose detection to "spread_arms" to trigger material change
+                if (mocap) {
+                    mocap.activePoseKey = 'spread_arms';
+                    mocap.matchStartTime = null;
+                    mocap.isPoseTriggerMode = true; // Enable gesture detection
+                }
+            };
+            
+            try {
+                await playSeamlessVideo(danceVid, false, 'normal', showMatPromptCallback);
+            } catch (e) {
+                console.error("[State Machine] Play failed:", e);
+            }
+            console.log(`[State Machine] Dance video ended. Paused at end frame.`);
+        }
+
+        async function triggerSpinTransition() {
+            currentState = AppState.SPIN_LOOPING;
+            if (mocap) {
+                mocap.isPoseTriggerMode = false; // Disable gesture trigger while video is playing
+                mocap.matchStartTime = null;
+            }
+            
+            const matchedId = window.matchedFigurineId || 'white';
+            
+            const step = spinVideoIndex % 5;
+            const spinVideoSrc = spinClip(matchedId, step, window.specialStepIndices);
+
+            console.log(`[State Machine] Playing spin transition video (Step ${step + 1}/5): ${spinVideoSrc}`);
+            
+            const showMatPromptCallback = () => {
+                if (step === 4) {
+                    console.log("[State Machine] Step 5/5 transition video finished (stripe_to_color) -> Loop cancelled. Freezing for 1s before OUTRO...");
+                    spinVideoIndex = 0; // Reset index
+                    currentState = AppState.WAITING_FOR_OUTRO_DELAY;
+                    
+                    window.outroDelayTimer = setTimeout(() => {
+                        console.log("[State Machine] 1s freeze finished. Triggering OUTRO.");
+                        playOutroVideo();
+                    }, 1000);
+                    return; // Exit early
+                }
+                
+                spinVideoIndex++;
+                
+                // Pause at end frame, DO NOT AUTO-LOOP. Require user to perform spread arms gesture again!
+                console.log(`[State Machine] Material video finished and frozen on last frame. Waiting for next spread arms gesture.`);
+                currentState = AppState.WAITING_FOR_SPIN_RESUME;
+                syncAudioWithVideo(null);
+                
+                if (mocap) {
+                    mocap.activePoseKey = 'spread_arms';
+                    mocap.matchStartTime = null;
+                    mocap.isPoseTriggerMode = true;
+                }
+                
+                // If user leaves or stays still for 5 seconds after transition, proceed to outro
+                scheduleSpinResumeTimeout();
+            };
+            
+            try {
+                await playSeamlessVideo(spinVideoSrc, false, 'normal', showMatPromptCallback);
+            } catch (e) {
+                console.error("[State Machine] Play failed:", e);
+            }
+            console.log(`[State Machine] Spin video ${spinVideoIndex} ended. Paused on last frame.`);
+        }
+
+        /**
+         * Helper to update the floating instruction text with a smooth fade animation
+         */
+        function updateInstruction(text) {
+            const card = document.getElementById('kioskInstruction');
+            const textSpan = document.getElementById('kioskInstructionText');
+            if (!card || !textSpan) return;
+            
+            card.classList.remove('opacity-100', 'translate-y-0');
+            card.classList.add('opacity-0', 'translate-y-4');
+            
+            setTimeout(() => {
+                textSpan.innerText = text;
+                card.classList.remove('opacity-0', 'translate-y-4');
+                card.classList.add('opacity-100', 'translate-y-0');
+            }, 300);
+        }
+
+        function showGuidancePrompt(text) {
+            // Disabled per user request to keep screen entirely clean
+        }
+
+        function hideGuidancePrompt() {
+            // Disabled per user request to keep screen entirely clean
+        }
+
+        // ================= CLOTHING COLOR MATCHING =================
+
+        function matchFigurineByColor(color) {
+            console.log("[AI Match] Finding matching figurine for color:", color);
+            // Search in database
+            for (let key in FIGURINES_DB) {
+                if (FIGURINES_DB[key].tags && FIGURINES_DB[key].tags.color === color) {
+                    return FIGURINES_DB[key];
+                }
+            }
+            // Fallback to white
+            return FIGURINES_DB['white'];
+        }
+
+        function updateMuseumInfoCard(figurine) {
+            console.log("[AI Match] Updating museum card with figurine:", figurine.name);
+            const nameEl = document.getElementById('museumFigurineName');
+            const descEl = document.getElementById('museumFigurineDesc');
+            const thumbEl = document.getElementById('museumFigurineThumb');
+            
+            if (nameEl) nameEl.innerText = figurine.name;
+            if (descEl) descEl.innerText = figurine.desc;
+            if (thumbEl) thumbEl.src = figurine.image;
+
+        }
+
+        const jointPreview = document.getElementById('jointPreview');
+        const jointPen = jointPreview.getContext('2d');
+        const bones = [
+            ['leftWrist', 'leftElbow'], ['leftElbow', 'leftShoulder'],
+            ['leftShoulder', 'rightShoulder'], ['rightShoulder', 'rightElbow'],
+            ['rightElbow', 'rightWrist'], ['leftShoulder', 'leftHip'],
+            ['leftHip', 'rightHip'], ['rightHip', 'rightShoulder']
+        ];
+        let previewJoints = null;
+
+        let directPreview = null;
+        function drawPreviewJoints() {
+            // Ignore obsolete image loads before clearing the last matching overlay.
+            if (!directPreview && webcamElement.currentSrc !== previewUrl) return;
+            const w = Math.round(jointPreview.clientWidth * devicePixelRatio);
+            const h = Math.round(jointPreview.clientHeight * devicePixelRatio);
+            if (jointPreview.width !== w || jointPreview.height !== h) {
+                jointPreview.width = w;
+                jointPreview.height = h;
+            }
+            jointPen.clearRect(0, 0, w, h);
+            const source = directPreview || webcamElement;
+            const width = directPreview ? source.width : source.naturalWidth;
+            const height = directPreview ? source.height : source.naturalHeight;
+            if (!w || !h || !width || !height) return;
+            const scale = Math.max(w / width, h / height);
+            const iw = width * scale, ih = height * scale;
+            if (directPreview) jointPen.drawImage(source, (w - iw) / 2, (h - ih) / 2, iw, ih);
+            if (!previewJoints) return;
+            const points = {};
+            for (const [name, point] of Object.entries(previewJoints)) {
+                if (point && Number.isFinite(point.x) && Number.isFinite(point.y)) {
+                    points[name] = [(w - iw) / 2 + point.x * iw, (h - ih) / 2 + point.y * ih];
+                }
+            }
+            jointPen.strokeStyle = '#35ffd2';
+            jointPen.lineWidth = 2 * devicePixelRatio;
+            for (const [from, to] of bones) {
+                if (!points[from] || !points[to]) continue;
+                jointPen.globalAlpha = Math.min(previewJoints[from].opacity ?? 1, previewJoints[to].opacity ?? 1);
+                jointPen.beginPath();
+                jointPen.moveTo(...points[from]);
+                jointPen.lineTo(...points[to]);
+                jointPen.stroke();
+            }
+            jointPen.fillStyle = '#ffe55c';
+            jointPen.strokeStyle = '#233035';
+            jointPen.lineWidth = devicePixelRatio;
+            for (const [name, [x, y]] of Object.entries(points)) {
+                jointPen.globalAlpha = previewJoints[name].opacity ?? 1;
+                jointPen.beginPath();
+                jointPen.arc(x, y, 3 * devicePixelRatio, 0, Math.PI * 2);
+                jointPen.fill();
+                jointPen.stroke();
+            }
+            jointPen.globalAlpha = 1;
+        }
+        webcamElement.addEventListener('load', drawPreviewJoints);
+        new ResizeObserver(drawPreviewJoints).observe(jointPreview);
+
+        function receiveColorFrame(frame, image) {
+            previewJoints = frame.previewJoints ?? (frame.bodyId == null ? null : frame.colorJoints);
+            directPreview = frame.preview || null;
+            if (directPreview) {
+                drawPreviewJoints();
+            } else {
+                const previous = previewUrl;
+                previewUrl = URL.createObjectURL(image);
+                webcamElement.src = previewUrl;
+                if (previous) URL.revokeObjectURL(previous);
+            }
+
+            if (currentState !== AppState.STANDBY_LOOP || window.isColorLocked ||
+                frame.bodyId == null || !frame.colorJoints) return;
+            if (colorBody !== frame.bodyId) {
+                colorBody = frame.bodyId;
+                colorRound++;
+                colorSamples = [];
+                window.matchedFigurineId = 'white';
+                updateMuseumInfoCard(FIGURINES_DB.white);
+            }
+            const joints = frame.colorJoints;
+            if (!colorWorkerReady || colorWorkerBusy || !joints.leftShoulder || !joints.rightShoulder) return;
+            if (performance.now() < nextColorSampleAt) return;
+            nextColorSampleAt = performance.now() + 200;
+            colorWorkerBusy = true;
+            colorWorker.postMessage({ frameId: frame.frameId, round: colorRound, image, joints });
+        }
+
+        function acceptColorSample({ data }) {
+            if (data.ready) {
+                colorWorkerReady = true;
+                return;
+            }
+            colorWorkerBusy = false;
+            if (data.error) {
+                console.error('[Clothing segmentation]', data.error);
+                return;
+            }
+            if (data.round !== colorRound || currentState !== AppState.STANDBY_LOOP ||
+                window.isColorLocked || !data.result) return;
+
+            const { histogram, pixels } = data.result;
+            const classified = Object.values(histogram).reduce((sum, count) => sum + count, 0);
+            if (pixels < 64 || classified < pixels / 2) return;
+            // Each frame has equal weight even when the visitor changes distance.
+            colorSamples.push(Object.fromEntries(Object.entries(histogram).map(
+                ([color, count]) => [color, count / classified]
+            )));
+            if (colorSamples.length > 5) colorSamples.shift();
+            const totals = Object.entries(histogram).map(([color]) => [
+                color, colorSamples.reduce((sum, sample) => sum + sample[color], 0)
+            ]);
+            totals.sort((a, b) => b[1] - a[1]);
+            const [color] = totals[0];
+            const figurine = matchFigurineByColor(color);
+            if (window.matchedFigurineId === figurine.id) return;
+            window.matchedFigurineId = figurine.id;
+            updateMuseumInfoCard(figurine);
+            document.getElementById('stageFigurineImg').src = figurine.reveal0sImage;
+            console.info('[Clothing color]', color, JSON.stringify(histogram), 'frame', data.frameId);
+        }
+
+        function createMocapEngine() {
+            if (mocap) return;
+            mocap = new MotionCaptureEngine({
+                onFrame: receiveColorFrame,
+                standbyCrop(frame) {
+                    if (currentState !== AppState.STANDBY_LOOP) return null;
+                    const source = frame.preview || webcamElement;
+                    const w = frame.preview ? source.width : source.naturalWidth;
+                    const h = frame.preview ? source.height : source.naturalHeight;
+                    const aspect = w && h ? w / h : 16 / 9;
+                    const box = jointPreview.getBoundingClientRect();
+                    const ratio = box.width && box.height ? box.width / box.height : 9 / 16;
+                    return { width: Math.min(1, ratio / aspect), height: Math.min(1, aspect / ratio) };
+                },
+                onStatus(state) {
+                    if (state !== 'connected' && (previewUrl || directPreview)) {
+                        directPreview = null;
+                        webcamElement.removeAttribute('src');
+                        if (previewUrl) URL.revokeObjectURL(previewUrl);
+                        previewJoints = null;
+                        jointPen.clearRect(0, 0, jointPreview.width, jointPreview.height);
+                        previewUrl = undefined;
+                    }
+                }
+            });
+            initializeMocapCallbacks();
+            mocap.start();
+        }
+
+        window.addEventListener('pagehide', () => mocap?.stop());
+
+        function initializeMocapCallbacks() {
+            if (!mocap) return;
+            
+            mocap.onPoseScore = function(score) {
+                if (currentState === AppState.STANDBY_WAIT) {
+                    updateTrackingBadge("info", `时空同频中: ${score}%`);
+                }
+            };
+            mocap.onPoseSuccess = function(poseKey) {
+                console.log(`[Mocap Callback] Pose success! PoseKey: ${poseKey}`);
+                if (poseKey === 'spread_arms') {
+                    console.log(`[USER TRIGGER 🟢] User triggered: Raise Hand (for Material Transition / spread_arms)`);
+                    if (typeof window.onUserSpin === 'function') {
+                        window.onUserSpin();
+                    }
+                } else {
+                    console.log(`[USER TRIGGER 🟢] User triggered: Raise Hand (for Awaken / optimal_1)`);
+                    triggerMainDance();
+                }
+            };
+        }
+
+        // ================= UTILITY HELPERS =================
+
+        
+
+        /**
+         * Synthesizes a beautiful chime sound using Web Audio API
+         */
+        function playChimeEffect() {
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(523.25, ctx.currentTime); // C5
+                osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.15); // A5
+                osc.frequency.exponentialRampToValueAtTime(1318.51, ctx.currentTime + 0.3); // E6
+                
+                gain.gain.setValueAtTime(0.15, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.005, ctx.currentTime + 0.55);
+                
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                
+                osc.start();
+                osc.stop(ctx.currentTime + 0.6);
+            } catch(e) {
+                console.warn("Failed to play Web Audio chime:", e);
+            }
+        }
+
+        /**
+         * Updates the top-left tracking status badge text and color
+         */
+        function updateTrackingBadge(status, text) {
+            const badge = document.getElementById('trackingStatus');
+            const dot = document.getElementById('statusDot');
+            if (!badge || !dot) return;
+            
+            let colorClass = "bg-error";
+            if (status === 'success') colorClass = "bg-success animate-ping";
+            if (status === 'info') colorClass = "bg-info";
+            if (status === 'warning') colorClass = "bg-warning";
+            
+            badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full mr-1.5 ${colorClass}" id="statusDot"></span> ${text}`;
+        }
+
+        
+
+
+
+        // Bypassed legacy functions kept to prevent reference errors
+        function skipPoseChallenge() {
+            console.log("[Debug] Direct awakening to Sancai dance!");
+            resetKiosk();
+            
+            // Hide start overlay
+            const startOverlay = document.getElementById('startOverlay');
+            if (startOverlay) {
+                startOverlay.classList.add('opacity-0', 'pointer-events-none');
+            }
+            
+            currentState = AppState.STANDBY_WAIT;
+            triggerMainDance();
+        }
+    </script>
+
+    <!-- Beautiful Toast Notification Container -->
+    <div id="toastContainer" class="toast toast-bottom toast-end z-[999] p-4"></div>
+
+
+
+</body>
+</html>
